@@ -55,8 +55,9 @@ let
 
          %command% --force-device-scale-factor=1 --disable-gpu-compositing
 
-       `--disable-gpu-compositing` is needed for the license window; without it
-       that window paints white. After activation it can be removed.
+       `--disable-gpu-compositing` is needed for the license UI: the activation
+       window and the Manage License dialog both paint white without it. The
+       editor renders either way, so keep the flag.
 
     Licensing: each new prefix counts as a new device on the vendor's portal.
     Do not activate in a prefix you intend to delete without deactivating it
