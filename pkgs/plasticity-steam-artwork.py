@@ -169,9 +169,10 @@ def background(style, size):
     img = Image.new("RGBA", size, base + (255,))
 
     if style == "colour":
-        img.alpha_composite(glow(int(6400 * s), (85, 77, 203), 0.42, 2.2), (int(-1900 * sx), int(-2200 * sy)))
-        img.alpha_composite(glow(int(5200 * s), (124, 147, 213), 0.22, 2.6), (int(1400 * sx), int(-1900 * sy)))
-        img.alpha_composite(glow(int(4200 * s), (58, 38, 100), 0.30, 2.0), (int(2200 * sx), int(200 * sy)))
+        # Rooted under the icon: the light reads as coming from the logo itself.
+        img.alpha_composite(glow(int(3200 * s), (85, 77, 203), 0.50, 2.2), (int(-1070 * sx), int(-620 * sy)))
+        img.alpha_composite(glow(int(4800 * s), (58, 38, 100), 0.30, 2.4), (int(-1200 * sx), int(-1250 * sy)))
+        img.alpha_composite(glow(int(4200 * s), (124, 147, 213), 0.14, 2.8), (int(1500 * sx), int(-1800 * sy)))
         img.alpha_composite(arc_layer(size, 4700 * sx, 780 * sy, [r * s for r in (1500, 1720, 1940, 2160)], (255, 255, 255), 10, 2, 7.0 * s))
         img.alpha_composite(arc_layer(size, 3900 * sx, 980 * sy, [r * s for r in (820, 1010, 1200)], (220, 235, 255), 9, 2, 3.0 * s))
         img.alpha_composite(arc_layer(size, 3450 * sx, 1080 * sy, [r * s for r in (420, 560, 700)], (104, 255, 33), 7, 1, 1.2 * s))
@@ -201,18 +202,21 @@ def font(path, size):
 
 
 def hero(icon, style):
+    # Steam composites its own logo over the hero at roughly
+    # x 148-527, y 746-804 (derived from a 3840px-wide capture), so the hero
+    # carries no title and keeps that rectangle clear.
     w, h = 3840, 1240
     img = background(style, (w, h))
-    img.alpha_composite(icon, (280, 364))
+    ic = icon.copy()
+    ic.thumbnail((460, 460), Image.LANCZOS)
+    img.alpha_composite(ic, (300, 240))
     d = ImageDraw.Draw(img)
-    d.text((1000, 330), "Plasticity", font=font(FONT_BOLD, 320), fill=(242, 242, 242, 255), anchor="la")
     d.rectangle([0, 0, 14, h - 1], fill=(104, 255, 33, 255))
-    d.rectangle([1004, 760, 1604, 770], fill=(104, 255, 33, 255))
-    d.text((1004, 820), "SOLID  &  SURFACE  MODELING", font=font(FONT_MONO, 54), fill=(104, 255, 33, 255), anchor="la")
-    d.text((1004, 910), "STEAM / PROTON / WIN32", font=font(FONT_MONO, 36), fill=(143, 143, 143, 255), anchor="la")
+    d.text((1000, 400), "SOLID  &  SURFACE  MODELING", font=font(FONT_MONO, 64), fill=(104, 255, 33, 255), anchor="la")
+    d.text((1000, 510), "STEAM / PROTON / WIN32", font=font(FONT_MONO, 40), fill=(143, 143, 143, 255), anchor="la")
     f_badge = font(FONT_MONO, 28)
     bw = d.textbbox((0, 0), "UNOFFICIAL PACKAGING", font=f_badge)[2]
-    d.text((w - bw - 80, h - 60 - 28), "UNOFFICIAL PACKAGING", font=f_badge, fill=(243, 101, 255, 255), anchor="la")
+    d.text((w - bw - 80, 900), "UNOFFICIAL PACKAGING", font=f_badge, fill=(243, 101, 255, 255), anchor="la")
     return img.convert("RGB")
 
 
@@ -245,11 +249,13 @@ def header(icon, style):
 
 
 def logo():
-    w, h = 1280, 720
+    # Tight canvas: Steam scales the logo to a fixed width, so less transparent
+    # padding means a larger rendered title.
+    w, h = 760, 240
     img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.text((w // 2, h // 2 - 40), "Plasticity", font=font(FONT_BOLD, 190), fill=(242, 242, 242, 255), anchor="ma")
-    d.rectangle([w // 2 - 120, h // 2 + 110, w // 2 + 120, h // 2 + 118], fill=(104, 255, 33, 255))
+    d.text((8, 12), "Plasticity", font=font(FONT_BOLD, 150), fill=(242, 242, 242, 255), anchor="la")
+    d.rectangle([8, 200, 508, 208], fill=(104, 255, 33, 255))
     return img
 
 
