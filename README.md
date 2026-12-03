@@ -56,9 +56,10 @@ the Steam Runtime — not because of a flag or an environment variable.
 
 Then rebuild, restart Steam, and run `plasticity-steam-setup` for the steps:
 
-1. Add `C:\Plasticity\app-<version>\Plasticity.exe` as a non-Steam game, force
-   the Proton-Wineland runner, and launch once. It will fail — that is expected:
-   the launch creates the compatdata prefix the installer needs.
+1. Add the **MSI** as a non-Steam game, force the Proton-Wineland runner, and
+   launch once. It will fail — that is expected, and it is the point: the launch
+   creates the compatdata prefix the installer needs. Note the new appid (the
+   newest directory under `~/.local/share/Steam/steamapps/compatdata/`).
 2. Install with the runner's own Wine, not through Steam:
 
    ```sh
@@ -75,7 +76,10 @@ Then rebuild, restart Steam, and run `plasticity-steam-setup` for the steps:
    exits in under a second. The MSI also has no directory page (`WixUI_Mode` is
    `FeatureTree`), so its only supported relocation is the
    `APPLICATIONROOTDIRECTORY` property used above.
-3. Launch with:
+3. Properties → Shortcut → **Target**: point at the versioned executable,
+   `C:\Plasticity\app-<version>\Plasticity.exe`, and set **Start In** to its
+   folder.
+4. Launch with:
 
    ```
    %command% --force-device-scale-factor=1 --disable-gpu-compositing
