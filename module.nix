@@ -30,10 +30,11 @@ let
     Plasticity on Steam — canonical setup
     =====================================
 
-    1. Download Plasticity.msi from the vendor's release page:
+    1. The module fetches the pinned Plasticity ${cfg.msi.version} MSI for you;
+       nothing to download. To use a different release, download it from
          https://github.com/nkallen/plasticity/releases
-       (The module pins ${cfg.msi.version} and fetches it for you; a different
-       version needs the matching hash.)
+       and pass --msi to plasticity-install (the module's hash stays pinned to
+       ${cfg.msi.version}).
 
     2. In Steam: Games -> Add a Non-Steam Game -> Browse -> the .msi, then
        Properties -> Compatibility -> force the Proton-Wineland runner and

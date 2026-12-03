@@ -201,6 +201,34 @@ So a prefix created "just to see if it works" costs a seat until you deactivate
 it in the portal. Never activate in a prefix you plan to delete without
 deactivating it first, and do not repeat activation tests casually.
 
+### What can spend a seat
+
+- **A first launch in a prefix that has never activated.** The MSI install alone
+  does not spend one; the app does, when it first reaches the licence server.
+- **Deleting and re-creating a prefix.** A new prefix gets a new `MachineGuid`,
+  which is a new device.
+- **Activating in a throwaway prefix and deleting it** without deactivating it in
+  the portal.
+- **Reinstalling the OS without keeping or restoring the prefix.**
+
+Nothing else does: installing a newer MSI into the same prefix, copying or
+restoring the whole `compatdata/<appid>` directory, or repointing the shortcut.
+Measured 26.2.9 → 26.2.12: no licence prompt, no new device on the portal.
+
+`plasticity-install` enforces the main guard: it refuses a prefix with no
+`MachineGuid` unless given `--new-prefix --yes`, and prints the activation cost
+when you do.
+
+Two limits are outside this project's control. The vendor decides how many
+activations a licence gets — the portal showed 8 in total on the licence used for
+testing, while the vendor FAQ says 10 per year; treat either as a limit you do not
+want to test. And the terms are individual-use: this repository ships no licence,
+and a prefix must not be shared between people.
+
+If a prefix is lost, restore a copy of the **whole** `compatdata/<appid>`
+directory — `pfx` plus `version`, `config_info` and `tracked_files`. A restored
+copy keeps the device identity and needs no new activation.
+
 ## Known constraints
 
 - **Scale factor 1.** Hover picking lands off the cursor when the app is scaled;
