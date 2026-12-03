@@ -57,11 +57,28 @@ the Steam Runtime — not because of a flag or an environment variable.
 Then rebuild, restart Steam, and run `plasticity-steam-setup` for the steps:
 
 1. Add the MSI to Steam as a non-Steam game.
-2. Force the Proton-Wineland runner for that entry, launch it.
-3. Install to `C:\Plasticity` — **not** `C:\Program Files`.
-4. Quit the installer, point the shortcut at
-   `C:\Plasticity\app-<version>\Plasticity.exe`, set "Start In" to that folder.
-5. Add `--force-device-scale-factor=1` to the launch options and start it.
+2. Force the Proton-Wineland runner for that entry.
+
+   The installer has **no directory page** — verified: its `WixUI_Mode` is
+   `FeatureTree` and its `Directory` table defaults to
+   `ProgramFiles64Folder\Plasticity`. It will propose `C:\Program Files` and
+   there is nothing to click to change it. Two ways to end up space-free:
+
+   - **Pass the directory property (recommended).** The MSI honours
+     `APPLICATIONROOTDIRECTORY`; an install run with
+     `APPLICATIONROOTDIRECTORY='C:\Plasticity'` puts the app there and leaves no
+     `Program Files` tree behind (verified at the msiexec level). How best to
+     pass it through Steam's UI is not yet verified — the two candidates are
+     appending it to the shortcut's launch options, or adding `msiexec.exe` as
+     the shortcut with `/i "<msi>" APPLICATIONROOTDIRECTORY=C:\Plasticity`.
+   - **GUI-only fallback.** Let it install to `C:\Program Files\Plasticity`,
+     quit, then move that directory to `C:\Plasticity`. This works, but a later
+     install or repair that runs without the property lands in
+     `C:\Program Files` again.
+
+3. Point the shortcut at `C:\Plasticity\app-<version>\Plasticity.exe`, set
+   "Start In" to that folder.
+4. Add `--force-device-scale-factor=1` to the launch options and start it.
 
 ## Why the space rule exists
 

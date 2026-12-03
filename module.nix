@@ -28,13 +28,18 @@ let
        "Force the use of a specific Steam Play compatibility tool" -> the
        Proton-Wineland runner installed by this module. Launch it.
 
-    4. In the installer, choose this directory:
+    4. The installer has NO directory page: it proposes C:\Program Files and
+       there is nothing to click. Pass the directory property instead:
 
-         ${cfg.installPath}
+         APPLICATionROOTDIRECTORY=${cfg.installPath}
 
-       DO NOT choose C:\Program Files. The launcher does not quote the path it
-       spawns, so a space in it splits the executable name and the app exits
-       before it starts. This is the single most common way to break the setup.
+       (correct spelling: APPLICATIONROOTDIRECTORY). It is honoured; a plain
+       install lands in C:\Program Files, which must be avoided because the
+       launcher does not quote the path it spawns, so the space splits the
+       executable name and the app exits before it starts.
+
+       GUI-only fallback: install to the default, then move
+       "C:\Program Files\Plasticity" to ${cfg.installPath}.
 
     5. Quit the installer. Properties -> Shortcut -> Target, point at the
        versioned executable inside the directory above, e.g.
