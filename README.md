@@ -85,9 +85,37 @@ Then rebuild, restart Steam, and run `plasticity-steam-setup` for the steps:
    %command% --force-device-scale-factor=1 --disable-gpu-compositing
    ```
 
-   `--disable-gpu-compositing` is required for the **license window**: without
-   it that window paints white. Once activated, it can be dropped (the editor
-   paints without it — verified), leaving `%command% --force-device-scale-factor=1`.
+   `--disable-gpu-compositing` is required for the **licence UI**: without it the
+   activation window *and* the **Manage License** dialog paint white. Keep it —
+   the editor renders either way (verified), so it costs nothing, and it is the
+   difference between a readable licence page and a blank one.
+
+## Updating
+
+The installer is **side-by-side, not in-place**: every version gets its own
+`app-<version>` directory and its own product code, and the stub's
+`.installInfo.json` points at the newest. To update:
+
+1. install the new MSI the same way as step 2, into the same prefix;
+2. point the shortcut at the new `app-<version>` directory, or point it at
+   `C:\Plasticity\Plasticity.exe` once and let the stub follow updates;
+3. delete the old `app-<version>` directories when you no longer need them
+   (about 730 MB each).
+
+Verified 26.2.9 → 26.2.12 in the same prefix: no licence prompt, no new device
+on the portal.
+
+## Backing up a prefix
+
+`MachineGuid` is per prefix, and it is the identity the licence server keys on. A
+copy of a whole `compatdata/<appid>` directory keeps that GUID, so restoring it —
+or cloning it for a second Steam entry — does **not** consume an activation.
+Measured: a clone at a different appid path opened straight to the editor, and the
+portal still read 2 of 4 seats with two devices.
+
+Copy the **whole** `compatdata/<appid>` directory, not just `pfx`: Proton needs
+`version`, `config_info` and `tracked_files` beside it. Without them it exits
+before Wine starts — Play turns to Stop and back with no window.
 
 ## Why the space rule exists
 
@@ -121,8 +149,8 @@ deactivating it first, and do not repeat activation tests casually.
   MangoHud has a surface to draw into. Judge performance by interaction.
 - **Manual steps.** The installer and the shortcut are manual; the MSI cannot be
   run through Steam's UI.
-- **First run needs `--disable-gpu-compositing`.** Only for the license window;
-  the editor renders without it after activation.
+- **The licence UI needs `--disable-gpu-compositing`.** Activation and Manage
+  License paint white without it; the editor renders either way.
 
 ## License
 
