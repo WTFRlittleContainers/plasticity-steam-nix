@@ -142,18 +142,26 @@ before Wine starts — Play turns to Stop and back with no window.
 Steam has no automatic artwork for non-Steam games. Two ways to fix that:
 
 - **Generated locally (opt-in).** `plasticity-steam-artwork` reads the icon out of
-  your installed `Plasticity.exe` and composes the icon, hero, logo, portrait and
-  header into Steam's grid directory. Nothing vendor-branded is redistributed;
-  the images are made on your machine from your install. Enable it with
-  `services.plasticity-steam.artwork.enable = true` (it pulls ImageMagick into the
-  closure) and run:
+  your installed app (`app.asar` carries a 512 px PNG; the stub's 256 px icon is
+  the fallback) and composes the icon, hero, logo, portrait and header into
+  Steam's grid directory. Nothing vendor-branded is redistributed; the images are
+  made on your machine from your install. Enable it with
+  `services.plasticity-steam.artwork.enable = true` and run:
 
   ```sh
-  plasticity-steam-artwork --appid <appid>
+  plasticity-steam-artwork --appid <appid> --style colour
   ```
 
+  Three styles, same composition, different treatment:
+
+  | style | logo | background |
+  |---|---|---|
+  | `colour` (default) | colour | violet parallax haze: layered glow, arcs, dust, vignette |
+  | `desat` | monochrome | near-grey two-layer wash |
+  | `flat` | monochrome | no gradient, faint white arcs |
+
   Or without the module option:
-  `nix run github:WTFRlittleContainers/plasticity-steam-nix#plasticity-steam-artwork -- --appid <appid>`.
+  `nix run github:WTFRlittleContainers/plasticity-steam-nix#plasticity-steam-artwork -- --appid <appid> --style flat`.
   Restart Steam afterwards.
 
 - **Manually.** Library → right-click Plasticity → Manage → Set Custom Artwork,

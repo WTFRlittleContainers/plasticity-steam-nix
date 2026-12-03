@@ -1,18 +1,19 @@
 # `plasticity-steam-artwork`: compose Steam library artwork from the user's own
 # installed executable, so no vendor images are redistributed.
-{ writeShellApplication, imagemagick, icoutils, coreutils, dejavu_fonts }:
+{ python3Packages, writeShellApplication, icoutils, dejavu_fonts, work-sans }:
 
+let
+  python = python3Packages.python.withPackages (ps: [ ps.pillow ]);
+in
 writeShellApplication {
   name = "plasticity-steam-artwork";
 
-  runtimeInputs = [ coreutils ];
+  runtimeInputs = [ python icoutils ];
 
-  text = builtins.replaceStrings
-    [ "@magick@" "@wrestool@" "@font@" ]
-    [
-      "${imagemagick}/bin/magick"
-      "${icoutils}/bin/wrestool"
-      "${dejavu_fonts}/share/fonts/truetype/DejaVuSans-Bold.ttf"
-    ]
-    (builtins.readFile ./plasticity-steam-artwork.sh);
+  text = ''
+    export PLASTICITY_FONT_BOLD="${work-sans}/share/fonts/opentype/WorkSans-Bold.ttf"
+    export PLASTICITY_FONT_MONO="${dejavu_fonts}/share/fonts/truetype/DejaVuSansMono.ttf"
+    export PLASTICITY_WRESTOOL="${icoutils}/bin/wrestool"
+    exec python3 ${./plasticity-steam-artwork.py} "$@"
+  '';
 }
