@@ -202,21 +202,23 @@ def font(path, size):
 
 
 def hero(icon, style):
-    # Steam composites its own logo over the hero at roughly
-    # x 148-527, y 746-804 (derived from a 3840px-wide capture), so the hero
-    # carries no title and keeps that rectangle clear.
+    # The title is baked in at its original position. Steam's own logo overlay is
+    # suppressed by the transparent logo asset, because that overlay is anchored
+    # bottom-left at a fixed screen size and cannot be moved onto this layout.
     w, h = 3840, 1240
     img = background(style, (w, h))
     ic = icon.copy()
-    ic.thumbnail((460, 460), Image.LANCZOS)
-    img.alpha_composite(ic, (300, 240))
+    ic.thumbnail((512, 512), Image.LANCZOS)
+    img.alpha_composite(ic, (280, 364))
     d = ImageDraw.Draw(img)
+    d.text((1000, 330), "Plasticity", font=font(FONT_BOLD, 320), fill=(242, 242, 242, 255), anchor="la")
     d.rectangle([0, 0, 14, h - 1], fill=(104, 255, 33, 255))
-    d.text((1000, 400), "SOLID  &  SURFACE  MODELING", font=font(FONT_MONO, 64), fill=(104, 255, 33, 255), anchor="la")
-    d.text((1000, 510), "STEAM / PROTON / WIN32", font=font(FONT_MONO, 40), fill=(143, 143, 143, 255), anchor="la")
+    d.rectangle([1004, 760, 1604, 770], fill=(104, 255, 33, 255))
+    d.text((1004, 820), "SOLID  &  SURFACE  MODELING", font=font(FONT_MONO, 54), fill=(104, 255, 33, 255), anchor="la")
+    d.text((1004, 910), "STEAM / PROTON / WIN32", font=font(FONT_MONO, 36), fill=(143, 143, 143, 255), anchor="la")
     f_badge = font(FONT_MONO, 28)
     bw = d.textbbox((0, 0), "UNOFFICIAL PACKAGING", font=f_badge)[2]
-    d.text((w - bw - 80, 900), "UNOFFICIAL PACKAGING", font=f_badge, fill=(243, 101, 255, 255), anchor="la")
+    d.text((w - bw - 80, 980), "UNOFFICIAL PACKAGING", font=f_badge, fill=(243, 101, 255, 255), anchor="la")
     return img.convert("RGB")
 
 
@@ -249,14 +251,9 @@ def header(icon, style):
 
 
 def logo():
-    # Tight canvas: Steam scales the logo to a fixed width, so less transparent
-    # padding means a larger rendered title.
-    w, h = 760, 240
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.text((8, 12), "Plasticity", font=font(FONT_BOLD, 150), fill=(242, 242, 242, 255), anchor="la")
-    d.rectangle([8, 200, 508, 208], fill=(104, 255, 33, 255))
-    return img
+    # Fully transparent: Steam renders this layer over the hero at a fixed
+    # bottom-left position, which would duplicate the baked-in title.
+    return Image.new("RGBA", (760, 240), (0, 0, 0, 0))
 
 
 def icon_image(icon):
