@@ -56,29 +56,34 @@ the Steam Runtime — not because of a flag or an environment variable.
 
 Then rebuild, restart Steam, and run `plasticity-steam-setup` for the steps:
 
-1. Add the MSI to Steam as a non-Steam game.
-2. Force the Proton-Wineland runner for that entry.
+1. Add `C:\Plasticity\app-<version>\Plasticity.exe` as a non-Steam game, force
+   the Proton-Wineland runner, and launch once. It will fail — that is expected:
+   the launch creates the compatdata prefix the installer needs.
+2. Install with the runner's own Wine, not through Steam:
 
-   The installer has **no directory page** — verified: its `WixUI_Mode` is
-   `FeatureTree` and its `Directory` table defaults to
-   `ProgramFiles64Folder\Plasticity`. It will propose `C:\Program Files` and
-   there is nothing to click to change it. Two ways to end up space-free:
+   ```sh
+   nix build .#proton-wineland.steamcompattool
+   WINE=$PWD/result/files/bin/wine
+   PFX=~/.local/share/Steam/steamapps/compatdata/<appid>/pfx
+   env -u LD_LIBRARY_PATH WINEPREFIX="$PFX" "$WINE" wineboot -u
+   env -u LD_LIBRARY_PATH WINEPREFIX="$PFX" "$WINE" msiexec /i /path/to/Plasticity.msi \
+       APPLICATIONROOTDIRECTORY='C:\Plasticity'
+   ```
 
-   - **Pass the directory property (recommended).** The MSI honours
-     `APPLICATIONROOTDIRECTORY`; an install run with
-     `APPLICATIONROOTDIRECTORY='C:\Plasticity'` puts the app there and leaves no
-     `Program Files` tree behind (verified at the msiexec level). How best to
-     pass it through Steam's UI is not yet verified — the two candidates are
-     appending it to the shortcut's launch options, or adding `msiexec.exe` as
-     the shortcut with `/i "<msi>" APPLICATIONROOTDIRECTORY=C:\Plasticity`.
-   - **GUI-only fallback.** Let it install to `C:\Program Files\Plasticity`,
-     quit, then move that directory to `C:\Plasticity`. This works, but a later
-     install or repair that runs without the property lands in
-     `C:\Program Files` again.
+   **Do not try to install through Steam's UI.** Adding the `.msi` as a non-Steam
+   game makes Steam execute the file directly — no `msiexec`, no Proton — and it
+   exits in under a second. The MSI also has no directory page (`WixUI_Mode` is
+   `FeatureTree`), so its only supported relocation is the
+   `APPLICATIONROOTDIRECTORY` property used above.
+3. Launch with:
 
-3. Point the shortcut at `C:\Plasticity\app-<version>\Plasticity.exe`, set
-   "Start In" to that folder.
-4. Add `--force-device-scale-factor=1` to the launch options and start it.
+   ```
+   %command% --force-device-scale-factor=1 --disable-gpu-compositing
+   ```
+
+   `--disable-gpu-compositing` is required for the **license window**: without
+   it that window paints white. Once activated, it can be dropped (the editor
+   paints without it — verified), leaving `%command% --force-device-scale-factor=1`.
 
 ## Why the space rule exists
 
@@ -94,13 +99,26 @@ The `Z:` layout this module replaces reached into a second, manually created Win
 prefix through the host-root drive. Replacing it was a test, not a guess: a copy
 inside the Steam prefix renders identically, so the trick was an accident.
 
+## Licensing — read before testing
+
+Each new prefix activates as a new **device**. Measured on the vendor's portal
+after testing this recipe: a Studio licence with 4 seats and 8 total activations;
+the throwaway prefix appeared as a second device (marked Current) beside the existing one, and the portal then read "Using 2 of 4 seats".
+
+So a prefix created "just to see if it works" costs a seat until you deactivate
+it in the portal. Never activate in a prefix you plan to delete without
+deactivating it first, and do not repeat activation tests casually.
+
 ## Known constraints
 
 - **Scale factor 1.** Hover picking lands off the cursor when the app is scaled;
   pass `--force-device-scale-factor=1` and use the app's own zoom setting.
 - **No overlay HUD.** The app presents through GL/EGL, so neither DXVK's HUD nor
   MangoHud has a surface to draw into. Judge performance by interaction.
-- **Manual steps.** See above; they are Steam UI operations.
+- **Manual steps.** The installer and the shortcut are manual; the MSI cannot be
+  run through Steam's UI.
+- **First run needs `--disable-gpu-compositing`.** Only for the license window;
+  the editor renders without it after activation.
 
 ## License
 

@@ -22,34 +22,45 @@ let
          https://github.com/nkallen/plasticity/releases
        (Pick the version you want; 26.2.9 is the one this module was verified on.)
 
-    2. In Steam: Games -> Add a Non-Steam Game -> Browse -> the .msi
+    2. In Steam: Games -> Add a Non-Steam Game -> Browse -> the .msi, then
+       Properties -> Compatibility -> force the Proton-Wineland runner and
+       launch it once.
 
-    3. Right-click the new entry -> Properties -> Compatibility ->
-       "Force the use of a specific Steam Play compatibility tool" -> the
-       Proton-Wineland runner installed by this module. Launch it.
+       It will fail. That is expected: the launch is what creates the compatdata
+       prefix. Note the new appid (newest directory under
+       ~/.local/share/Steam/steamapps/compatdata/).
 
-    4. The installer has NO directory page: it proposes C:\Program Files and
-       there is nothing to click. Pass the directory property instead:
+    3. Install with the runner's own Wine, NOT through Steam. Steam executes an
+       .msi directly, with no msiexec and no Proton, and it exits instantly.
+       From a shell in this flake's directory:
 
-         APPLICATIONROOTDIRECTORY=${cfg.installPath}
+         nix build .#proton-wineland.steamcompattool
+         WINE=$PWD/result/files/bin/wine
+         PFX=~/.local/share/Steam/steamapps/compatdata/<appid>/pfx
+         env -u LD_LIBRARY_PATH WINEPREFIX="$PFX" "$WINE" wineboot -u
+         env -u LD_LIBRARY_PATH WINEPREFIX="$PFX" "$WINE" msiexec \
+             /i /path/to/Plasticity.msi \
+             APPLICATIONROOTDIRECTORY='${cfg.installPath}'
 
-       It is honoured; a plain
-       install lands in C:\Program Files, which must be avoided because the
-       launcher does not quote the path it spawns, so the space splits the
-       executable name and the app exits before it starts.
+       The property is required: the installer has no directory page
+       (WixUI_Mode=FeatureTree), so without it the app lands in
+       C:\Program Files, where the space breaks the launcher's spawn.
 
-       GUI-only fallback: install to the default, then move
-       "C:\Program Files\Plasticity" to ${cfg.installPath}.
+    4. Properties -> Shortcut -> Target: point at the versioned executable,
+       e.g. ${cfg.installPath}\app-26.2.9\Plasticity.exe, and set "Start In"
+       to its folder.
 
-    5. Quit the installer. Properties -> Shortcut -> Target, point at the
-       versioned executable inside the directory above, e.g.
+    5. Launch with the options below. The first start takes longer while Proton
+       finishes the prefix.
 
-         ${cfg.installPath}\app-26.2.9\Plasticity.exe
+         %command% --force-device-scale-factor=1 --disable-gpu-compositing
 
-       and set "Start In" to its folder.
+       `--disable-gpu-compositing` is needed for the license window; without it
+       that window paints white. After activation it can be removed.
 
-    6. Launch. The first start may take a little longer while Proton builds the
-       prefix.
+    Licensing: each new prefix counts as a new device on the vendor's portal.
+    Do not activate in a prefix you intend to delete without deactivating it
+    there first.
 
     Notes:
       - The app's profile lives in that Steam prefix, so changing the exe path
