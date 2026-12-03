@@ -23,6 +23,8 @@ let
     inherit (cfg) installPath;
   };
 
+  artworkScript = pkgs.callPackage ./pkgs/plasticity-steam-artwork.nix { };
+
   setupGuide = pkgs.writeShellScriptBin "plasticity-steam-setup" ''
     cat <<'EOF'
     Plasticity on Steam — canonical setup
@@ -108,6 +110,10 @@ in
       '';
     };
 
+    artwork = {
+      enable = lib.mkEnableOption "installing `plasticity-steam-artwork`, which generates Steam library artwork from the installed executable";
+    };
+
     msi = {
       version = lib.mkOption {
         type = lib.types.str;
@@ -157,7 +163,7 @@ in
     # bitness.
     hardware.graphics.enable32Bit = lib.mkDefault true;
 
-    environment.systemPackages = [ setupGuide installScript ];
+    environment.systemPackages = [ setupGuide installScript ] ++ lib.optional cfg.artwork.enable artworkScript;
 
     assertions = [
       {

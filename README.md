@@ -137,6 +137,34 @@ Copy the **whole** `compatdata/<appid>` directory, not just `pfx`: Proton needs
 `version`, `config_info` and `tracked_files` beside it. Without them it exits
 before Wine starts — Play turns to Stop and back with no window.
 
+## Artwork and the desktop shortcut
+
+Steam has no automatic artwork for non-Steam games. Two ways to fix that:
+
+- **Generated locally (opt-in).** `plasticity-steam-artwork` reads the icon out of
+  your installed `Plasticity.exe` and composes the icon, hero, logo, portrait and
+  header into Steam's grid directory. Nothing vendor-branded is redistributed;
+  the images are made on your machine from your install. Enable it with
+  `services.plasticity-steam.artwork.enable = true` (it pulls ImageMagick into the
+  closure) and run:
+
+  ```sh
+  plasticity-steam-artwork --appid <appid>
+  ```
+
+  Or without the module option:
+  `nix run github:WTFRlittleContainers/plasticity-steam-nix#plasticity-steam-artwork -- --appid <appid>`.
+  Restart Steam afterwards.
+
+- **Manually.** Library → right-click Plasticity → Manage → Set Custom Artwork,
+  and pick your own images.
+
+For a desktop shortcut, use Steam's own **Manage → Add Desktop Shortcut**. It
+launches through Steam (`steam://rungameid/<appid>`), so launch options, the
+overlay and playtime all work, and it picks up the artwork above. This module
+does not write `.desktop` files: the appid is Steam user state, not something a
+NixOS module can declare.
+
 ## Why the space rule exists
 
 Measured on 26.2.9, same shortcut and runner:

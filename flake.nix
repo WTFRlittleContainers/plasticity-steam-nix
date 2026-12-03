@@ -26,11 +26,13 @@
           proton = pkgs.callPackage ./pkgs/proton-wineland.nix { };
           msi = pkgs.callPackage ./pkgs/plasticity-msi.nix { };
           install = pkgs.callPackage ./pkgs/plasticity-install.nix { inherit msi proton; };
+          artwork = pkgs.callPackage ./pkgs/plasticity-steam-artwork.nix { };
         in
         {
           proton-wineland = proton;
           plasticity-msi = msi;
           plasticity-install = install;
+          plasticity-steam-artwork = artwork;
           default = install;
         });
 
