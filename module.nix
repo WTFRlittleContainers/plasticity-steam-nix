@@ -31,9 +31,9 @@ let
     4. The installer has NO directory page: it proposes C:\Program Files and
        there is nothing to click. Pass the directory property instead:
 
-         APPLICATionROOTDIRECTORY=${cfg.installPath}
+         APPLICATIONROOTDIRECTORY=${cfg.installPath}
 
-       (correct spelling: APPLICATIONROOTDIRECTORY). It is honoured; a plain
+       It is honoured; a plain
        install lands in C:\Program Files, which must be avoided because the
        launcher does not quote the path it spawns, so the space splits the
        executable name and the app exits before it starts.
