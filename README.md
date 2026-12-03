@@ -142,7 +142,8 @@ Reusing, updating, copying, backing up and restoring a prefix do not.
 
 Each new prefix activates as a new **device**. Measured on the vendor's portal
 after testing this recipe: a Studio licence with 4 seats and 8 total activations;
-the throwaway prefix appeared as a second device (marked Current) beside the existing one, and the portal then read "Using 2 of 4 seats".
+the throwaway prefix appeared as a second device (marked Current) beside the
+existing one, and the portal then read "Using 2 of 4 seats".
 
 So a prefix created "just to see if it works" costs a seat until you deactivate
 it in the portal. Never activate in a prefix you plan to delete without
