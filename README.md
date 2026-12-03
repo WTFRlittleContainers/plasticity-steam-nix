@@ -13,7 +13,10 @@ A NixOS module that:
 
 - enables Steam and 32-bit graphics libraries (Proton needs them),
 - registers a pinned Proton runner as a Steam compatibility tool,
-- installs `plasticity-steam-setup`, which prints the exact setup steps.
+- installs `plasticity-steam-setup`, which prints the exact setup steps;
+- installs `plasticity-install`, which puts a pinned Plasticity release into an
+  existing Steam prefix and refuses to touch a prefix that would cost an
+  activation.
 
 It does **not** install Plasticity or edit Steam's shortcuts. The MSI wizard and
 the shortcut edit are Steam UI steps; automating them would mean writing to
@@ -38,9 +41,10 @@ the Steam Runtime — not because of a flag or an environment variable.
 
 - Stock NixOS with flakes enabled.
 - Steam (the module enables it by default).
-- The Plasticity MSI from the vendor's
-  [release page](https://github.com/nkallen/plasticity/releases). It is not
-  redistributed here.
+- No manual MSI download: the module pins 26.2.12 and fetches it from the
+  vendor's [release page](https://github.com/nkallen/plasticity/releases),
+  hash-checked. A different release needs matching `msi.version` and
+  `msi.hash` values. The MSI is not redistributed here.
 
 ## Usage
 
@@ -60,7 +64,19 @@ Then rebuild, restart Steam, and run `plasticity-steam-setup` for the steps:
    launch once. It will fail — that is expected, and it is the point: the launch
    creates the compatdata prefix the installer needs. Note the new appid (the
    newest directory under `~/.local/share/Steam/steamapps/compatdata/`).
-2. Install with the runner's own Wine, not through Steam:
+2. Install into that prefix with the module's script — the pinned runner and MSI
+   are baked in:
+
+   ```sh
+   plasticity-install --prefix ~/.local/share/Steam/steamapps/compatdata/<appid>
+   ```
+
+   It refuses to write into a prefix with no `MachineGuid` unless given
+   `--new-prefix --yes`, because such a prefix is a new licence device.
+   `--dry-run` prints the resolved prefix, wine, MSI and msiexec command without
+   writing anything.
+
+   Manual equivalent, if you prefer it:
 
    ```sh
    nix build .#proton-wineland.steamcompattool
@@ -155,8 +171,8 @@ deactivating it first, and do not repeat activation tests casually.
   pass `--force-device-scale-factor=1` and use the app's own zoom setting.
 - **No overlay HUD.** The app presents through GL/EGL, so neither DXVK's HUD nor
   MangoHud has a surface to draw into. Judge performance by interaction.
-- **Manual steps.** The installer and the shortcut are manual; the MSI cannot be
-  run through Steam's UI.
+- **One manual step.** The Steam shortcut is manual, and the MSI cannot be run
+  through Steam's UI; `plasticity-install` does the install itself.
 - **The licence dialogs need `--disable-gpu-compositing`.** Activation and Manage
   License paint white without it; the editor renders either way. Drop the flag if
   a future release fixes those dialogs.

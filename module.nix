@@ -13,6 +13,16 @@
 let
   cfg = config.services.plasticity-steam;
 
+  msi = pkgs.callPackage ./pkgs/plasticity-msi.nix {
+    inherit (cfg.msi) version hash;
+  };
+
+  installScript = pkgs.callPackage ./pkgs/plasticity-install.nix {
+    inherit msi;
+    proton = cfg.runner;
+    inherit (cfg) installPath;
+  };
+
   setupGuide = pkgs.writeShellScriptBin "plasticity-steam-setup" ''
     cat <<'EOF'
     Plasticity on Steam — canonical setup
@@ -20,7 +30,8 @@ let
 
     1. Download Plasticity.msi from the vendor's release page:
          https://github.com/nkallen/plasticity/releases
-       (Pick the version you want; 26.2.9 is the one this module was verified on.)
+       (The module pins ${cfg.msi.version} and fetches it for you; a different
+       version needs the matching hash.)
 
     2. In Steam: Games -> Add a Non-Steam Game -> Browse -> the .msi, then
        Properties -> Compatibility -> force the Proton-Wineland runner and
@@ -30,9 +41,16 @@ let
        prefix. Note the new appid (newest directory under
        ~/.local/share/Steam/steamapps/compatdata/).
 
-    3. Install with the runner's own Wine, NOT through Steam. Steam executes an
-       .msi directly, with no msiexec and no Proton, and it exits instantly.
-       From a shell in this flake's directory:
+    3. Install into that prefix. Steam cannot do it: it executes an .msi
+       directly, with no msiexec and no Proton, and it exits instantly. Use the
+       script this module installs (pinned runner and MSI baked in):
+
+         plasticity-install --prefix ~/.local/share/Steam/steamapps/compatdata/<appid>
+
+       It refuses to touch a prefix with no MachineGuid unless you pass
+       --new-prefix --yes, because that prefix is a new licence device.
+
+       Manual equivalent:
 
          nix build .#proton-wineland.steamcompattool
          WINE=$PWD/result/files/bin/wine
@@ -46,9 +64,11 @@ let
        (WixUI_Mode=FeatureTree), so without it the app lands in
        C:\Program Files, where the space breaks the launcher's spawn.
 
-    4. Properties -> Shortcut -> Target: point at the versioned executable,
-       e.g. ${cfg.installPath}\app-26.2.9\Plasticity.exe, and set "Start In"
-       to its folder.
+    4. Properties -> Shortcut -> Target: point at the stub
+       ${cfg.installPath}\Plasticity.exe and set "Start In" to that folder. The
+       stub follows .installInfo.json, so version updates need no shortcut edit.
+       If it ever stops doing that, point at the versioned executable instead,
+       e.g. ${cfg.installPath}\app-<version>\Plasticity.exe.
 
     5. Launch with the options below. The first start takes longer while Proton
        finishes the prefix.
@@ -66,8 +86,8 @@ let
     Notes:
       - The app's profile lives in that Steam prefix, so changing the exe path
         inside the same prefix keeps your settings.
-      - 26.2.9 must run with `--force-device-scale-factor=1`; add it to the
-        launch options. Scale the UI with the app's own zoom setting instead.
+      - Run with `--force-device-scale-factor=1`; scale the UI with the app's
+        own zoom setting instead.
       - Hover picking breaks if the UI is scaled by the desktop environment, so
         keep the desktop scale at 1 for the app.
     EOF
@@ -86,6 +106,23 @@ in
         `steamcompattool` output, which is what
         {option}`programs.steam.extraCompatPackages` consumes.
       '';
+    };
+
+    msi = {
+      version = lib.mkOption {
+        type = lib.types.str;
+        default = "26.2.12";
+        description = "Plasticity release installed by `plasticity-install`.";
+      };
+
+      hash = lib.mkOption {
+        type = lib.types.str;
+        default = "sha256-2uknz8IIka/E/FfEjK5z0V1BsUNOj2VN7xET5wEXWvk=";
+        description = ''
+          SRI sha256 of that release's `Plasticity.msi`. The default is the
+          published hash for 26.2.12; bump it with the version.
+        '';
+      };
     };
 
     installPath = lib.mkOption {
@@ -120,7 +157,7 @@ in
     # bitness.
     hardware.graphics.enable32Bit = lib.mkDefault true;
 
-    environment.systemPackages = [ setupGuide ];
+    environment.systemPackages = [ setupGuide installScript ];
 
     assertions = [
       {

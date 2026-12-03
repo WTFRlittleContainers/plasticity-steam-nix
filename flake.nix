@@ -7,16 +7,32 @@
     { self, nixpkgs }:
     let
       systems = [ "x86_64-linux" ];
-      forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+
+      # The MSI is proprietary; allow exactly that one unfree package so the
+      # flake's own outputs evaluate without turning unfree on wholesale.
+      pkgsFor = system: import nixpkgs {
+        inherit system;
+        config.allowUnfreePredicate = pkg: builtins.elem (nixpkgs.lib.getName pkg) [ "plasticity-msi" ];
+      };
+
+      forAll = f: nixpkgs.lib.genAttrs systems (system: f (pkgsFor system));
     in
     {
       nixosModules.default = ./module.nix;
       nixosModules.plasticity-steam = self.nixosModules.default;
 
-      packages = forAll (pkgs: {
-        proton-wineland = pkgs.callPackage ./pkgs/proton-wineland.nix { };
-        default = self.packages.${pkgs.system}.proton-wineland;
-      });
+      packages = forAll (pkgs:
+        let
+          proton = pkgs.callPackage ./pkgs/proton-wineland.nix { };
+          msi = pkgs.callPackage ./pkgs/plasticity-msi.nix { };
+          install = pkgs.callPackage ./pkgs/plasticity-install.nix { inherit msi proton; };
+        in
+        {
+          proton-wineland = proton;
+          plasticity-msi = msi;
+          plasticity-install = install;
+          default = install;
+        });
 
       # `nix flake check` must pass without building a system: the check only
       # evaluates the module against nixpkgs and records the derivation path.
@@ -40,8 +56,11 @@
               ];
             };
           in
+          # Evaluating `drvPath` is what proves the module evaluates; dropping
+          # the string context keeps the check from depending on the system
+          # derivation being instantiated, which `--no-build` does not guarantee.
           pkgs.runCommand "module-evaluates" { } ''
-            echo ${system.config.system.build.toplevel.drvPath} > $out
+            echo ${builtins.unsafeDiscardStringContext system.config.system.build.toplevel.drvPath} > $out
           '';
       });
     };
