@@ -85,10 +85,10 @@ Then rebuild, restart Steam, and run `plasticity-steam-setup` for the steps:
    %command% --force-device-scale-factor=1 --disable-gpu-compositing
    ```
 
-   `--disable-gpu-compositing` is required for the **licence UI**: without it the
-   activation window *and* the **Manage License** dialog paint white. Keep it —
-   the editor renders either way (verified), so it costs nothing, and it is the
-   difference between a readable licence page and a blank one.
+   `--disable-gpu-compositing` is required for the **activation and Manage
+   License dialogs to render**; without it they paint white. The editor does not
+   need it. Keep it while those dialogs need it — if a future release fixes their
+   rendering, drop the flag.
 
 ## Updating
 
@@ -104,6 +104,10 @@ The installer is **side-by-side, not in-place**: every version gets its own
 
 Verified 26.2.9 → 26.2.12 in the same prefix: no licence prompt, no new device
 on the portal.
+
+If the stub ever stops launching the newest version — i.e. Plasticity makes it
+version-specific instead of reading `.installInfo.json` — repoint the shortcut at
+`C:\Plasticity\app-<version>\Plasticity.exe` and update it per release.
 
 ## Backing up a prefix
 
@@ -133,6 +137,9 @@ inside the Steam prefix renders identically, so the trick was an accident.
 
 ## Licensing — read before testing
 
+**The only way to spend a seat is to create a new prefix and activate in it.**
+Reusing, updating, copying, backing up and restoring a prefix do not.
+
 Each new prefix activates as a new **device**. Measured on the vendor's portal
 after testing this recipe: a Studio licence with 4 seats and 8 total activations;
 the throwaway prefix appeared as a second device (marked Current) beside the existing one, and the portal then read "Using 2 of 4 seats".
@@ -149,8 +156,9 @@ deactivating it first, and do not repeat activation tests casually.
   MangoHud has a surface to draw into. Judge performance by interaction.
 - **Manual steps.** The installer and the shortcut are manual; the MSI cannot be
   run through Steam's UI.
-- **The licence UI needs `--disable-gpu-compositing`.** Activation and Manage
-  License paint white without it; the editor renders either way.
+- **The licence dialogs need `--disable-gpu-compositing`.** Activation and Manage
+  License paint white without it; the editor renders either way. Drop the flag if
+  a future release fixes those dialogs.
 
 ## License
 
