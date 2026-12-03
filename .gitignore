@@ -1,2 +1,4 @@
-result
-result-*
+1|result
+2|result-*
+__pycache__/
+*.pyc
